@@ -63,10 +63,13 @@ function render() {
     );
     list.append(line);
   });
-  text(
-    "command",
-    `hunch install ${r.address} playbook-${version(r)}.json --commit ${r.commit} --sha256 ${r.artifact}`,
-  );
+  const project = el("mode").value === "project";
+  el("project-help").hidden = !project;
+  el("standalone-help").hidden = project;
+  const prefix = project
+    ? `hunch add ${r.address}`
+    : `hunch install ${r.address} ${owner}+${name}+${version(r)}.json`;
+  text("command", `${prefix} --commit ${r.commit} --sha256 ${r.artifact}`);
   text("feedback", "");
   text("copy", "Copy command");
   el("compare").hidden = releases.length < 2;
@@ -146,6 +149,7 @@ function search() {
 }
 el("query").oninput = search;
 el("version").onchange = render;
+el("mode").onchange = render;
 el("other").onchange = compare;
 el("compare").onclick = () => {
   const box = el("comparison");

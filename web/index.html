@@ -89,6 +89,26 @@
                 >Get the CLI ↗</a
               >
             </div>
+            <p>
+              <label
+                >Install as
+                <select id="mode" aria-describedby="mode-help">
+                  <option value="project">Project dependency</option>
+                  <option value="standalone">Standalone JSON</option>
+                </select>
+              </label>
+            </p>
+            <p id="mode-help">
+              <span id="project-help"
+                >With CLI alpha 3, run <code>hunch init --project</code> once in
+                a new project. Commit <code>hunch.project.json</code> and
+                <code>hunch.lock</code> together.</span
+              >
+              <span id="standalone-help" hidden
+                >Save one compiled recipe in the current directory without
+                changing a project. Existing files are never overwritten.</span
+              >
+            </p>
             <div class="terminal">
               <code id="command"></code><button id="copy">Copy command</button>
             </div>

@@ -24,7 +24,7 @@ Use Python 3.11+, `uv` and an authenticated GitHub CLI (`gh auth login`). Instal
 git clone https://github.com/copyleftdev/hunch-registry.git
 cd hunch-registry
 uv venv --python 3.12
-uv pip install https://github.com/copyleftdev/hunch-cli/releases/download/v0.1.0-alpha.2/hunch_playbooks-0.1.0a2-py3-none-any.whl
+uv pip install https://github.com/copyleftdev/hunch-cli/releases/download/v0.1.0-alpha.3/hunch_playbooks-0.1.0a3-py3-none-any.whl
 .venv/bin/python -m unittest
 .venv/bin/python index.py refresh
 .venv/bin/python index.py search support-route
@@ -36,7 +36,9 @@ If GitHub returns HTTP 404 when looking up a repository by ID, `refresh` hides i
 
 `search` works offline against the last successful local `index.json`. To use another file, put `--state PATH` before the command. This is a discovery index, not a `hunch --registry` recipe catalog. Do not publish the internal state file: it retains historical pins after opt-out. Review licensing and authorship before sharing any listing. Checksums identify bytes, not trustworthy publishers.
 
-Use `.venv/bin/hunch install ADDRESS output.json --commit COMMIT --sha256 ARTIFACT` with trusted values from a reviewed listing. For example:
+Choose **Project dependency** on the site to copy a pinned `hunch add` command. Run `hunch init --project` once in a new directory, then commit `hunch.project.json` and `hunch.lock` together. Restore them with `hunch install`.
+
+Choose **Standalone JSON** for a single file named `owner+repository+version.json`. Use `.venv/bin/hunch install ADDRESS output.json --commit COMMIT --sha256 ARTIFACT` with trusted values from a reviewed listing. For example:
 
 ```sh
 .venv/bin/hunch install copyleftdev/hunch-support-route@v1.1.0 route.json --commit ba7364416058f31bd97c977640af9bc61a761451 --sha256 52c722bbb1570f1cc159824494fc6c81905c9f36516ef7fe139060b024564243

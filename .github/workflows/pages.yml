@@ -26,9 +26,9 @@ jobs:
           python-version: '3.12'
       - name: Install pinned CLI and test
         run: |
-          wheel=hunch_playbooks-0.1.0a2-py3-none-any.whl
-          curl -fsSL --retry 3 -o "$wheel" "https://github.com/copyleftdev/hunch-cli/releases/download/v0.1.0-alpha.2/$wheel"
-          printf '03cda88039618caf56b5d90742ef66355d434c5f64c7b056e6960162ac84c132  %s\n' "$wheel" | sha256sum -c -
+          wheel=hunch_playbooks-0.1.0a3-py3-none-any.whl
+          curl -fsSL --retry 3 -o "$wheel" "https://github.com/copyleftdev/hunch-cli/releases/download/v0.1.0-alpha.3/$wheel"
+          printf '798f3500382575080e739f9f6935fcc87185eab1bd3fd50ad39f99fa7e6e472d  %s\n' "$wheel" | sha256sum -c -
           python -m pip install --no-index --no-deps "$wheel"
           python -m unittest
           node --check web/app.js
