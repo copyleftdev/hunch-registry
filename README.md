@@ -2,6 +2,8 @@
 
 [Browse playbooks](https://copyleftdev.github.io/hunch-registry/) · [Active release metadata](https://copyleftdev.github.io/hunch-registry/catalog.json) · [Refresh history](https://github.com/copyleftdev/hunch-registry/actions/workflows/pages.yml)
 
+The browser shows elapsed time since the catalog was built. If a known package looks stale, use `hunch search --refresh owner/repo --status` (CLI alpha 7 or later) to check GitHub directly. This does not refresh Pages or consult historical pins. Search lists the highest matching version first within each repository, without upgrading projects.
+
 GitHub Actions requests a refresh hourly at minute 23 UTC, on main pushes and by manual dispatch. Runs can be delayed. Failed or incomplete scans leave the last deployment in place. Check the timestamp before relying on a listing. Search runs in your browser. Commands pin a commit and SHA-256; listing is not an endorsement.
 
 The site shows active release metadata only. Reviewers can add policy previews to `reviewed.json` after checking licensing, privacy and the exact tagged release. The build matches the repository, owner, tag target, commit and hashes, then checks policy bytes before display. The reviewed policies here come from [Support Route](https://github.com/copyleftdev/hunch-support-route) under Apache-2.0. The eye and flower marks come from [Hunch](https://github.com/copyleftdev/hunch) under the same license. Changes are compared by rule position, not by running inference.

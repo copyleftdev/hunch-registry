@@ -127,7 +127,12 @@ def search(state, query):
             row = dict(address=address, repo_id=rid, owner_id=repo["owner"], **pin)
             if discover.matches(row, query):
                 matches.append(row)
-    return sorted(matches, key=lambda row: row["address"])
+
+    def order(row):
+        repo, tag = row["address"].split("@v")
+        return repo, tuple(-int(x) for x in tag.split("."))
+
+    return sorted(matches, key=order)
 
 
 def main():

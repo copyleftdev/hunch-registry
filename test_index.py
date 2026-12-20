@@ -109,6 +109,18 @@ class Tests(unittest.TestCase):
             index.refresh(interrupted, old)
         self.assertTrue(old["42"]["active"])
 
+    def test_newest_matching(self):
+        tags = ["v1.0.0", "v1.2.0", "v1.10.0"]
+        repo = dict(
+            owner=1,
+            active=["org/r@" + t for t in tags],
+            pins={t: dict(recipe="r@1") for t in tags},
+        )
+        self.assertEqual(
+            [x["address"] for x in index.search({"2": repo}, "r")],
+            ["org/r@" + t for t in reversed(tags)],
+        )
+
     def test_two_publishers(self):
         state = {
             str(i): dict(

@@ -35,14 +35,37 @@ with sync_playwright() as p:
             docs,
         ],
     }
+    page = browser.new_page()
+    page.clock.set_fixed_time("2026-01-01T00:00:00Z")
+    page.route(
+        "**/catalog.json", lambda route: route.fulfill(json=dict(catalog, updated=value))
+    )
+    for value in [
+        "2026-01-01T00:00:01Z", "bad date", None,
+        "2025-02-30T00:00:00Z", "2025-01-01T00:00:00",
+    ]:
+        page.goto(sys.argv[1])
+        page.wait_for_selector("#copy", timeout=5000)
+        assert "age unknown" in page.inner_text("#updated"), value
+
+    page.close()
     for width in [1280, 390, 320]:
         page = browser.new_page(
             viewport={"width": width, "height": 900},
             permissions=["clipboard-read", "clipboard-write"],
         )
         page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))
+        page.clock.install(time="2026-01-01T00:01:00Z")
         page.goto(sys.argv[1])
         page.wait_for_selector("#copy", timeout=5000)
+        stamp = "Updated 2026-01-01 00:00 UTC"
+        assert page.inner_text("#updated") == stamp + " · 1m ago"
+        page.clock.fast_forward(60_000)
+        assert page.inner_text("#updated") == stamp + " · 2m ago"
+        assert page.is_visible("code#refresh")
+        assert "read-only, CLI alpha 7)" in page.inner_text("#detail")
+        assert "read-only" in page.inner_text("#detail").lower()
+        assert page.inner_text("#refresh") == f"hunch search --refresh {fixture} --status"
         for query in [
             "v1.0.0",
             "1.0.0",
@@ -71,6 +94,7 @@ with sync_playwright() as p:
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
         page.fill("#query", fixture + "@v1.0.9")
         assert not page.is_visible("#copy")
+        assert not page.is_visible("#refresh")
         page.fill("#query", "")
         assert page.input_value("#version") == "v1.1.0"
         for query in [
@@ -96,12 +120,14 @@ with sync_playwright() as p:
             page.fill("#query", query)
             assert not page.is_visible("#copy"), query
         page.fill("#query", "guide")
+        assert page.inner_text("#refresh") == "hunch search --refresh demo/manual --status"
+        assert not page.locator("#detail b, #refresh *").count()
         for value in [discovery["description"], "Documentation", "audit", "8 examples"]:
             assert value in page.inner_text("#detail"), value
         assert page.locator('#mode option[value="try"]').count() == 1
         page.select_option("#mode", "try")
         help_text = page.inner_text("#mode-help").lower()
-        assert "alpha 4" in help_text and "local" in help_text
+        assert "alpha 7" in help_text and "local" in help_text
         page.click("#copy")
         page.locator("#copy", has_text="Copied").wait_for(timeout=3000)
         assert page.evaluate("navigator.clipboard.readText()") == (
@@ -123,6 +149,20 @@ with sync_playwright() as p:
             assert "README" not in page.inner_text("#detail")
             assert page.inner_text("#command").startswith("hunch add ")
             assert page.inner_text("#copy") == "Copy command"
+        catalog["releases"].extend(
+            dict(newer, address=f"demo/manual@v2.{n}.0", recipe="lint@3")
+            for n in [2, 10]
+        )
+        page.reload()
+        page.wait_for_selector("#copy", timeout=5000)
+        page.fill("#query", "lint")
+        assert page.input_value("#version") == "v2.10.0"
+        assert page.locator("#version option").first.inner_text() == "v2.10.0"
+        page.fill("#query", "demo/manual@v2.2.0")
+        page.click("#list button")
+        assert page.input_value("#version") == "v2.2.0"
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        del catalog["releases"][-2:]
         print(width, "passed")
         page.close()
 

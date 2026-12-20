@@ -66,6 +66,7 @@ function render() {
   text("author", owner + " /");
   text("name", name);
   text("revision", r.recipe);
+  text("refresh", `hunch search --refresh ${repo(r)} --status`);
   el("source").href = `https://github.com/${repo(r)}/tree/${r.commit}`;
   const list = el("rules");
   list.replaceChildren();
@@ -210,6 +211,29 @@ el("copy").onclick = async () => {
     text("feedback", "Command selected. Copy it with your browser.");
   }
 };
+function showSnapshot(updated) {
+  const utc = typeof updated === "string" ? updated.replace(/\+00:00$/, "Z") : "";
+  const snapshot = Date.parse(utc);
+  // Date.parse can silently normalize nonexistent dates or assume local time.
+  if (!Number.isFinite(snapshot) || !/^[0-9]{4}-/.test(utc) ||
+      utc.startsWith("0000-") || new Date(snapshot).toISOString() !== utc.replace(/Z$/, ".000Z")) {
+    text("updated", "Updated unknown · age unknown");
+    return;
+  }
+  const stamp = new Date(snapshot).toISOString().slice(0, 16).replace("T", " ");
+  function tick() {
+    const minutes = Math.floor((Date.now() - snapshot) / 60000);
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    let age = "age unknown";
+    if (days > 0) age = `${days}d ${hours % 24}h ago`;
+    else if (hours > 0) age = `${hours}h ${minutes % 60}m ago`;
+    else if (minutes >= 0) age = `${minutes}m ago`;
+    text("updated", `Updated ${stamp} UTC · ${age}`);
+  }
+  tick();
+  setInterval(tick, 60000);
+}
 async function load() {
   const res = await fetch("catalog.json", { cache: "no-cache" });
   if (!res.ok) throw Error();
@@ -230,12 +254,7 @@ async function load() {
     rs.sort((a, b) =>
       version(b).localeCompare(version(a), "en", { numeric: true }),
     );
-  text(
-    "updated",
-    "Updated " +
-      new Date(data.updated).toISOString().slice(0, 16).replace("T", " ") +
-      " UTC",
-  );
+  showSnapshot(data.updated);
   search();
 }
 load().catch(() => {
