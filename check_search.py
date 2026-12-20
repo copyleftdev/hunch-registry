@@ -1,4 +1,4 @@
-"""Optional Playwright check against the reviewed Support Route fixture."""
+"""Playwright checks with a controlled catalog based on Support Route."""
 
 import json
 import sys
@@ -10,11 +10,37 @@ with sync_playwright() as p:
     rows = json.loads(Path("reviewed.json").read_text())
     fixture = "copyleftdev/hunch-support-route"
     old = next(r for r in rows if r["address"] == fixture + "@v1.0.0")
+    latest = next(r for r in rows if r["address"] == fixture + "@v1.1.0")
+    discovery = {
+        "description": "Check <b>README</b> and CLI help.",
+        "category": "Documentation",
+        "keywords": ["guide", "audit", "v9.9.9", "9.9.9", "support"],
+        "examples": 8,
+    }
+    docs = dict(old, address="demo/manual@v2.0.0", recipe="lint@1", discovery=discovery)
+    newer = dict(
+        latest,
+        address="demo/manual@v2.1.0",
+        recipe="lint@2",
+        discovery=dict(
+            description="Review notes", category="Docs", keywords=[], examples=0
+        ),
+    )
+    catalog = {
+        "updated": "2026-01-01T00:00:00Z",
+        "releases": [
+            dict(old, policy=json.loads(old["policy_text"])),
+            latest,
+            newer,
+            docs,
+        ],
+    }
     for width in [1280, 390, 320]:
         page = browser.new_page(
             viewport={"width": width, "height": 900},
             permissions=["clipboard-read", "clipboard-write"],
         )
+        page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))
         page.goto(sys.argv[1])
         page.wait_for_selector("#copy", timeout=5000)
         for query in [
@@ -47,13 +73,62 @@ with sync_playwright() as p:
         assert not page.is_visible("#copy")
         page.fill("#query", "")
         assert page.input_value("#version") == "v1.1.0"
+        for query in [
+            "README vs CLI help",
+            "check documentation against CLI help",
+            "a an the for to with and of in guide, demo-lint",
+        ]:
+            page.fill("#query", query)
+            assert page.inner_text("#count") == "1 playbook · 1 release", query
+            assert docs["address"] in page.inner_text("#command"), query
+        page.fill("#query", "support")
+        assert page.inner_text("#count") == "1 playbook · 2 releases"
+        for query in [
+            "readm",
+            "guide missing",
+            "vs the",
+            "guide/audit",
+            "guide@audit",
+            "v9.9.9",
+            "9.9.9",
+            "guide 9.9.9",
+        ]:
+            page.fill("#query", query)
+            assert not page.is_visible("#copy"), query
+        page.fill("#query", "guide")
+        for value in [discovery["description"], "Documentation", "audit", "8 examples"]:
+            assert value in page.inner_text("#detail"), value
+        assert page.locator('#mode option[value="try"]').count() == 1
+        page.select_option("#mode", "try")
+        help_text = page.inner_text("#mode-help").lower()
+        assert "alpha 4" in help_text and "local" in help_text
+        page.click("#copy")
+        page.locator("#copy", has_text="Copied").wait_for(timeout=3000)
+        assert page.evaluate("navigator.clipboard.readText()") == (
+            f"hunch try {docs['address']} --commit {docs['commit']}"
+            f" --sha256 {docs['artifact']}"
+        )
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        for switch in ["version", "playbook"]:
+            if switch == "version":
+                page.select_option("#version", "v2.1.0")
+                assert "Review notes" in page.inner_text("#detail")
+                assert "0 examples" in page.inner_text("#detail")
+            else:
+                page.select_option("#version", "v2.0.0")
+                page.select_option("#mode", "try")
+                page.fill("#query", fixture)
+                assert not page.is_visible("#discovery")
+            assert not page.locator('#mode option[value="try"]').count()
+            assert "README" not in page.inner_text("#detail")
+            assert page.inner_text("#command").startswith("hunch add ")
+            assert page.inner_text("#copy") == "Copy command"
         print(width, "passed")
         page.close()
 
     page = browser.new_page()
     recipe = "recipe-name@1.0.0"
     package = "hunch-support-route@1.0.0"
-    latest = next(r for r in rows if r["address"] == fixture + "@v1.1.0")
     releases = [dict(old, recipe=recipe), dict(latest, recipe=package)]
     catalog = {"updated": "2026-01-01T00:00:00Z", "releases": releases}
     page.route("**/catalog.json", lambda route: route.fulfill(json=catalog))

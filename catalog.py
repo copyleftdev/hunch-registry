@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import index
-from hunch_cli.package import check
+from hunch_cli.package import check, validate_discovery
 
 REVIEWED = json.loads(Path("reviewed.json").read_bytes())
 FIELDS = ("recipe", "artifact", "commit", "target", "source")
@@ -63,8 +63,14 @@ def public(state):
                 "owner_id",
             )
         }
+        if "discovery" in item:
+            validate_discovery(item["discovery"], item.get("demo"))
+            row["discovery"] = {
+                k: item["discovery"][k]
+                for k in ("description", "category", "keywords", "examples")
+            }
         for reviewed in REVIEWED:
-            if all(reviewed[k] == v for k, v in item.items()):
+            if item.items() <= reviewed.items():
                 row["policy"] = policy(reviewed)
         rows.append(row)
     return rows

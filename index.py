@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import quote_plus
 
-from hunch_cli import package as d
+from hunch_cli import discover, package as d
 from hunch_cli.package import check, release, version
 
 
@@ -72,7 +72,7 @@ def scan(get, state):
                 if not version.fullmatch(tag):
                     continue
                 try:
-                    pin, _ = release(get, m, tag, s["pins"].get(tag))
+                    pin, _ = release(get, m, tag, s["pins"].get(tag), discovery=True)
                     for old in s["pins"].values():
                         check(
                             old["recipe"] != pin["recipe"]
@@ -124,10 +124,9 @@ def search(state, query):
         for address in repo["active"]:
             tag = address.split("@")[1]
             pin = repo["pins"][tag]
-            if query.casefold() in (address + " " + pin["recipe"]).casefold():
-                matches.append(
-                    dict(address=address, repo_id=rid, owner_id=repo["owner"], **pin)
-                )
+            row = dict(address=address, repo_id=rid, owner_id=repo["owner"], **pin)
+            if discover.matches(row, query):
+                matches.append(row)
     return sorted(matches, key=lambda row: row["address"])
 
 

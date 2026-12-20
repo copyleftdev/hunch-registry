@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 import catalog
-from hunch_cli.package import check, version
+from hunch_cli.package import check, validate_discovery, version
 from index import gh_get
 
 
@@ -108,9 +108,13 @@ def validate(raw):
             check(
                 version.fullmatch(tag)
                 and isinstance(pin, dict)
-                and set(pin) == set(catalog.FIELDS),
+                and set(pin) - {"discovery", "demo"} == set(catalog.FIELDS),
                 "invalid pin",
             )
+            if "demo" in pin:
+                check("discovery" in pin and pin["demo"] is not None, "invalid demo")
+            if "discovery" in pin:
+                validate_discovery(pin["discovery"], pin.get("demo"))
             check(
                 re.fullmatch(rf"{catalog.SLUG}@{catalog.SLUG}", pin["recipe"]),
                 "invalid recipe",

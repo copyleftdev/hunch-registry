@@ -10,6 +10,8 @@ Search for `v1.0.0`, `1.0.0` or `copyleftdev/hunch-support-route@v1.0.0` to sele
 
 Despite its legacy filename, `active-pins.json` retains accepted pins even after a tag moves, disappears or the author opts out. The cache contains repository and owner IDs, versions, recipe references and hashes, not listings or source contents. Treat Actions caches as readable, never as secret storage. Only active releases appear on Pages. Restore the original tag target to regain eligibility, or publish a new version.
 
+New pins can also cache discovery metadata and a demo digest. The public catalog includes only the description, category, keywords and integer example count from discovery, never the demo digest or example data. Refresh reuses legacy pins without backfilling metadata. Don’t delete history to force an update.
+
 The hosted build uses the latest successful `github-pages` deployment on main, not the workflow run’s current conclusion. It follows the deployment status’s job link to verify the exact run and attempt, then requires that exact pin cache. Both build and deploy skip reruns, including deploy-only retries. **Start a fresh workflow dispatch on main** to retry.
 
 Missing, malformed or ambiguous history stops publication rather than resetting trust or falling back to older pins. This includes a successful deployment from a rerun, an unresolved deployment, or no success among the latest 100 deployments. Keep independent receipts and backups: GitHub may evict caches. If that happens, recover and verify the pin history before restarting publication. This cannot recover entries forgotten before the upgrade. Run `python catalog.py` in a fresh checkout with dependencies below and serve `_site` over HTTP to preview. Keep the pin file across builds and use a fresh output directory.
@@ -18,13 +20,11 @@ Missing, malformed or ambiguous history stops publication rather than resetting 
 
 Find tagged playbooks on GitHub. The index stores release metadata and hashes, not author sources or private records. Authors keep their repositories. The CLI installs directly without this index.
 
-Use Python 3.11+, `uv` and an authenticated GitHub CLI (`gh auth login`). Install the [Hunch CLI](https://github.com/copyleftdev/hunch-cli) into the same environment as the indexer. On macOS or Linux:
+Use Python 3.11+ and `uv`. Refresh also requires an authenticated GitHub CLI (`gh auth login`). From the registry checkout, install the [Hunch CLI](https://github.com/copyleftdev/hunch-cli) alpha 4 wheel:
 
 ```sh
-git clone https://github.com/copyleftdev/hunch-registry.git
-cd hunch-registry
 uv venv --python 3.12
-uv pip install https://github.com/copyleftdev/hunch-cli/releases/download/v0.1.0-alpha.3/hunch_playbooks-0.1.0a3-py3-none-any.whl
+uv pip install https://github.com/copyleftdev/hunch-cli/releases/download/v0.1.0-alpha.4/hunch_playbooks-0.1.0a4-py3-none-any.whl
 .venv/bin/python -m unittest
 .venv/bin/python index.py refresh
 .venv/bin/python index.py search support-route

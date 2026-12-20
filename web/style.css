@@ -204,6 +204,16 @@ section {
 .row {
   gap: 10px;
 }
+#discovery {
+  margin-bottom: 18px;
+}
+#discovery p {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+#discovery small {
+  color: var(--teal);
+}
 #rules,
 .terminal,
 #comparison,

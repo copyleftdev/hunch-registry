@@ -44,7 +44,7 @@
           ><input
             id="query"
             type="search"
-            placeholder="Name, author or recipe"
+            placeholder="Task, name, author or recipe"
             autocomplete="off"
           />
           <p id="count" role="status"></p>
@@ -55,6 +55,7 @@
             <small id="author"></small><a id="source">Source ↗</a>
           </div>
           <h2 id="name"></h2>
+          <div id="discovery" hidden></div>
           <div class="row">
             <label
               >Release
@@ -83,7 +84,7 @@
           </section>
           <section>
             <div class="row">
-              <h3>Install from GitHub</h3>
+              <h3>Use with Hunch CLI</h3>
               <a
                 href="https://github.com/copyleftdev/hunch-cli#install-the-release"
                 >Get the CLI ↗</a
@@ -91,7 +92,7 @@
             </div>
             <p>
               <label
-                >Install as
+                >Mode
                 <select id="mode" aria-describedby="mode-help">
                   <option value="project">Project dependency</option>
                   <option value="standalone">Standalone JSON</option>
@@ -100,13 +101,16 @@
             </p>
             <p id="mode-help">
               <span id="project-help"
-                >With CLI alpha 3, run <code>hunch init --project</code> once in
+                >With CLI alpha 4, run <code>hunch init --project</code> once in
                 a new project. Commit <code>hunch.project.json</code> and
                 <code>hunch.lock</code> together.</span
               >
               <span id="standalone-help" hidden
                 >Save one compiled recipe in the current directory without
                 changing a project. Existing files are never overwritten.</span
+              >
+              <span id="try-help" hidden
+                >Run the examples locally with Hunch CLI alpha 4.</span
               >
             </p>
             <div class="terminal">

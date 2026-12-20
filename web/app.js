@@ -46,6 +46,20 @@ function compare() {
     box.append(node("p", "Policy comparison needs two reviewed previews."));
   }
 }
+function renderCommand(r) {
+  const [owner, name] = repo(r).split("/");
+  const mode = el("mode").value;
+  for (const id of ["project", "standalone", "try"])
+    el(`${id}-help`).hidden = mode !== id;
+  const prefix = {
+    project: `hunch add ${r.address}`,
+    standalone: `hunch install ${r.address} ${owner}+${name}+${version(r)}.json`,
+    try: `hunch try ${r.address}`,
+  }[mode];
+  text("command", `${prefix} --commit ${r.commit} --sha256 ${r.artifact}`);
+  text("feedback", "");
+  text("copy", "Copy command");
+}
 function render() {
   const r = releases.find((r) => version(r) === el("version").value);
   const [owner, name] = repo(r).split("/");
@@ -63,15 +77,22 @@ function render() {
     );
     list.append(line);
   });
-  const project = el("mode").value === "project";
-  el("project-help").hidden = !project;
-  el("standalone-help").hidden = project;
-  const prefix = project
-    ? `hunch add ${r.address}`
-    : `hunch install ${r.address} ${owner}+${name}+${version(r)}.json`;
-  text("command", `${prefix} --commit ${r.commit} --sha256 ${r.artifact}`);
-  text("feedback", "");
-  text("copy", "Copy command");
+  const box = el("discovery");
+  const d = r.discovery;
+  box.hidden = !d;
+  box.replaceChildren();
+  const mode = el("mode");
+  mode.querySelector('[value="try"]')?.remove();
+  if (d) {
+    const count = `${d.examples} example${d.examples === 1 ? "" : "s"}`;
+    box.append(
+      node("p", d.description),
+      node("small", [d.category, ...d.keywords, count].join(" · ")),
+    );
+    if (d.examples > 0) mode.add(new Option("Try examples", "try"));
+  }
+  mode.onchange = () => renderCommand(r);
+  renderCommand(r);
   el("compare").hidden = releases.length < 2;
   el("other").replaceChildren(
     ...releases
@@ -93,6 +114,8 @@ function choose(name, match) {
     btn.setAttribute("aria-pressed", String(btn.dataset.name === name));
   render();
 }
+const stopwords = new Set("a an the for vs against to with and of in".split(" "));
+const words = (s) => s.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 function search() {
   const q = el("query").value.trim().toLowerCase();
   const exact = /^(?:(.*)@)?v?(\d+\.\d+\.\d+)$/.exec(q);
@@ -106,9 +129,28 @@ function search() {
     if (exact) return exactRelease(r) || r.recipe === q;
     return `${r.address} ${r.recipe}`.includes(q);
   }
-  const entries = [...groups]
-    .map(([name, rs]) => [name, rs.filter(matches)])
-    .filter(([, rs]) => rs.length);
+  const matchingGroups = (test) =>
+    [...groups]
+      .map(([name, rs]) => [name, rs.filter(test)])
+      .filter(([, rs]) => rs.length);
+  let entries = matchingGroups(matches);
+  if (!entries.length && !exact && !/[@/]|\d+\.\d+\.\d+/.test(q)) {
+    const terms = words(q).filter((word) => !stopwords.has(word));
+    if (terms.length)
+      entries = matchingGroups((r) => {
+        const d = r.discovery;
+        if (!d) return false;
+        const fields = [
+          r.address,
+          r.recipe,
+          d.description,
+          d.category,
+          ...d.keywords,
+        ];
+        const index = new Set(words(fields.join(" ")));
+        return terms.every((term) => index.has(term));
+      });
+  }
   // A recipe revision can look like a package address. Prefer the package for install.
   if (exact?.[1]) {
     for (const [, rs] of entries)
@@ -124,7 +166,7 @@ function search() {
   text(
     "message",
     q
-      ? "No matches. Try another name or author."
+      ? "No matches. Try another task, name or author."
       : "No active playbooks in this snapshot.",
   );
   el("list").replaceChildren();
@@ -149,7 +191,6 @@ function search() {
 }
 el("query").oninput = search;
 el("version").onchange = render;
-el("mode").onchange = render;
 el("other").onchange = compare;
 el("compare").onclick = () => {
   const box = el("comparison");

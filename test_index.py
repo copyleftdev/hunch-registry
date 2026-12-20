@@ -93,7 +93,9 @@ class Tests(unittest.TestCase):
             "index.release", return_value=({"recipe": "route@1"}, None)
         ) as release:
             result = index.refresh(get, self.old)
-        release.assert_called_once()
+        release.assert_called_once_with(
+            get, get("repositories/43"), "v1.0.0", None, discovery=True
+        )
         self.assertEqual(result["42"], dict(self.old["42"], active=[]))
         self.assertEqual(result["43"]["active"], ["new/route@v1.0.0"])
 
@@ -118,6 +120,19 @@ class Tests(unittest.TestCase):
         }
         self.assertEqual(len(index.search(state, "support-route")), 2)
         self.assertEqual(len(index.search(state, "bob/")), 1)
+
+    def test_keyword_search(self):
+        pin = dict(
+            recipe="route@1",
+            discovery=dict(
+                description="Route tickets",
+                category="support",
+                keywords=["triage"],
+                examples=0,
+            ),
+        )
+        state = {"42": dict(owner=1, active=["a/b@v1.0.0"], pins={"v1.0.0": pin})}
+        self.assertEqual(index.search(state, "triage")[0]["address"], "a/b@v1.0.0")
 
     def test_optout(self):
         old = {"42": dict(owner=1, pins={}, active=["alice/route@v1.0.0"])}

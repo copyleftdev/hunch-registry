@@ -30,6 +30,29 @@ class Catalog(unittest.TestCase):
         self.assertNotIn("source", rows[0])
         self.assertNotIn("policy", json.dumps(rows))
 
+    def test_public_discovery_does_not_grant_review(self):
+        fields = dict(
+            description="Route tickets", category="support", keywords=["triage"]
+        )
+        pin = self.repo["pins"]["v1.0.0"]
+        pin.update(discovery=dict(fields, examples=1), demo="a" * 64)
+        (row,) = catalog.public(self.previous)
+        self.assertEqual(row["discovery"], dict(fields, examples=1))
+        self.assertNotIn("examples", row)
+        self.assertNotIn("demo", row)
+        self.assertNotIn("policy", row)
+        self.assertNotIn("source", row)
+
+    def test_reject_example_contents_in_public_metadata(self):
+        self.repo["pins"]["v1.0.0"]["discovery"] = dict(
+            description="Route tickets",
+            category="support",
+            keywords=["triage"],
+            examples=[{"input": "private"}],
+        )
+        with self.assertRaises(ValueError):
+            catalog.public(self.previous)
+
     def test_reject_unsafe_command(self):
         self.repo["active"] = ["a/b;echo@v1.0.0"]
         with self.assertRaises(ValueError):

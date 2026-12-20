@@ -93,6 +93,34 @@ class History(unittest.TestCase):
                 self.api[self.status] = rows
                 self.key()
 
+    def test_discovery_pin_history(self):
+        data = catalog.seed({})
+        pins = next(iter(data.values()))["pins"]
+        tag, original = next(iter(pins.items()))
+        info = dict(
+            description="Route tickets",
+            category="support",
+            keywords=["triage"],
+            examples=0,
+        )
+        demo = "a" * 64
+        pins[tag] = dict(original, discovery=info)
+        self.history.validate(json.dumps(data))
+        pins[tag] = dict(original, discovery=dict(info, examples=1), demo=demo)
+        self.history.validate(json.dumps(data))
+        for extra in (
+            dict(demo=demo),
+            dict(discovery=info, demo=None),
+            dict(discovery=info, demo=demo),
+            dict(discovery=dict(info, examples=1)),
+            dict(discovery=dict(info, examples=1), demo="bad"),
+            dict(discovery=dict(info, examples=9), demo=demo),
+            dict(discovery=info, unknown=True),
+        ):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                pins[tag] = dict(original, **extra)
+                self.history.validate(json.dumps(data))
+
     def test_cache_cannot_silently_reset_or_alias_ids(self):
         data = catalog.seed({})
         self.history.validate(json.dumps(data))
