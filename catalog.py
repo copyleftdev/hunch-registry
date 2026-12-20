@@ -75,12 +75,12 @@ def main():
     previous = json.loads(cache.read_bytes()) if cache.exists() else {}
     state = index.refresh(index.gh_get, seed(previous))
     rows = public(state)
-    pins = {}
-    for row in rows:
-        rid = row["repo_id"]
-        tag = row["address"].split("@")[1]
-        repo = pins.setdefault(rid, dict(owner=row["owner_id"], pins={}, active=[]))
-        repo["pins"][tag] = state[rid]["pins"][tag]
+    # Retain accepted pins even while a release is hidden. Never cache listings.
+    pins = {
+        rid: dict(owner=repo["owner"], pins=repo["pins"], active=[])
+        for rid, repo in state.items()
+        if repo["pins"]
+    }
     out = Path("_site")
     out.mkdir()
     for name in ("index.html", "app.js", "style.css", "mark.svg", "icon.svg"):
@@ -89,7 +89,9 @@ def main():
         updated=datetime.now(timezone.utc).isoformat(timespec="seconds"), releases=rows
     )
     (out / "catalog.json").write_text(json.dumps(payload, sort_keys=True))
-    cache.write_text(json.dumps(pins, sort_keys=True))
+    pending = cache.with_suffix(".tmp")
+    pending.write_text(json.dumps(pins, sort_keys=True))
+    pending.replace(cache)
     print(f"{len(rows)} active releases")
 
 

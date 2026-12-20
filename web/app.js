@@ -77,12 +77,13 @@ function render() {
   );
   compare();
 }
-function choose(name) {
+function choose(name, match) {
   selected = name;
   releases = groups.get(name);
   el("version").replaceChildren(
     ...releases.map((r) => new Option(version(r), version(r))),
   );
+  el("version").value = version(match);
   el("comparison").hidden = true;
   el("compare").setAttribute("aria-expanded", "false");
   for (const btn of el("list").children)
@@ -91,12 +92,29 @@ function choose(name) {
 }
 function search() {
   const q = el("query").value.trim().toLowerCase();
-  const entries = [...groups].filter(([, rs]) =>
-    rs.some((r) => `${r.address} ${r.recipe}`.includes(q)),
-  );
+  const exact = /^(?:(.*)@)?v?(\d+\.\d+\.\d+)$/.exec(q);
+  function exactRelease(r) {
+    return (
+      version(r) === `v${exact[2]}` &&
+      (!exact[1] || repo(r) === exact[1] || repo(r).split("/")[1] === exact[1])
+    );
+  }
+  function matches(r) {
+    if (exact) return exactRelease(r) || r.recipe === q;
+    return `${r.address} ${r.recipe}`.includes(q);
+  }
+  const entries = [...groups]
+    .map(([name, rs]) => [name, rs.filter(matches)])
+    .filter(([, rs]) => rs.length);
+  // A recipe revision can look like a package address. Prefer the package for install.
+  if (exact?.[1]) {
+    for (const [, rs] of entries)
+      rs.sort((a, b) => Number(exactRelease(b)) - Number(exactRelease(a)));
+  }
+  const count = entries.reduce((n, [, rs]) => n + rs.length, 0);
   text(
     "count",
-    `${entries.length} playbook${entries.length === 1 ? "" : "s"} · ${entries.reduce((n, [, rs]) => n + rs.length, 0)} releases`,
+    `${entries.length} playbook${entries.length === 1 ? "" : "s"} · ${count} release${count === 1 ? "" : "s"}`,
   );
   el("detail").hidden = !entries.length;
   el("message").hidden = !!entries.length;
@@ -114,11 +132,17 @@ function search() {
       node("b", name.split("/")[1]),
       node("span", name.split("/")[0] + " · " + version(rs[0])),
     );
-    btn.onclick = () => choose(name);
+    btn.onclick = () => choose(name, rs[0]);
     el("list").append(btn);
   }
-  if (entries.length)
-    choose(entries.some(([n]) => n === selected) ? selected : entries[0][0]);
+  if (entries.length) {
+    const preferred = exact?.[1]
+      ? entries.find(([, rs]) => exactRelease(rs[0]))
+      : null;
+    const [name, matches] =
+      preferred ?? entries.find(([n]) => n === selected) ?? entries[0];
+    choose(name, matches[0]);
+  }
 }
 el("query").oninput = search;
 el("version").onchange = render;

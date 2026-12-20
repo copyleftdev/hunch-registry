@@ -1,5 +1,9 @@
 import json
 import unittest
+from unittest.mock import patch
+from tempfile import TemporaryDirectory
+from contextlib import chdir
+import shutil
 from pathlib import Path
 import catalog
 
@@ -30,6 +34,60 @@ class Catalog(unittest.TestCase):
         self.repo["active"] = ["a/b;echo@v1.0.0"]
         with self.assertRaises(ValueError):
             catalog.public(self.previous)
+
+    def test_moved_tag_stays_hidden_across_builds(self):
+        tag = "v1.0.0"
+        original = self.repo["pins"][tag]
+        target = "a" * 40
+
+        def get(path):
+            if path.startswith("search"):
+                return dict(incomplete_results=False, total_count=1, items=[{"id": 2}])
+            if path == "repositories/2":
+                return dict(
+                    id=2,
+                    owner={"id": self.repo["owner"]},
+                    private=False,
+                    archived=False,
+                    disabled=False,
+                    fork=False,
+                    topics=[catalog.index.d.TOPIC],
+                    full_name="a/b",
+                )
+            if "/tags?" in path:
+                return [{"name": tag}]
+            if "/ref/" in path:
+                return {"object": dict(type="commit", sha=target)}
+            self.fail("unexpected download: " + path)
+
+        web = Path("web").resolve()
+        with (
+            TemporaryDirectory() as tmp,
+            chdir(tmp),
+            patch.object(catalog, "REVIEWED", []),
+            patch.object(catalog.index, "gh_get", get),
+        ):
+            Path("web").symlink_to(web)
+            cache = Path("active-pins.json")
+            cache.write_text(
+                json.dumps(
+                    {
+                        "2": dict(
+                            owner=self.repo["owner"], pins={tag: original}, active=[]
+                        )
+                    }
+                )
+            )
+            for expected in [[], [], ["a/b@v1.0.0"]]:
+                if expected:
+                    target = original["target"]
+                catalog.main()
+                rows = json.loads(Path("_site/catalog.json").read_text())["releases"]
+                self.assertEqual([r["address"] for r in rows], expected)
+                self.assertEqual(
+                    json.loads(cache.read_text())["2"]["pins"][tag], original
+                )
+                shutil.rmtree("_site")
 
     def test_pin_conflict(self):
         self.repo["pins"]["v1.0.0"]["target"] = "a" * 40

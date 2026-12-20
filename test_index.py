@@ -71,6 +71,32 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "scan incomplete"):
             index.refresh(index.gh_get, {})
 
+    def test_large_repository_isolated(self):
+        def get(path):
+            if path.startswith("search"):
+                return dict(incomplete_results=False, total_count=1, items=[{"id": 43}])
+            rid = int(path.split("/")[1])
+            if "/tags?" in path:
+                return [{"name": "v1.0.0"}] * (100 if rid == 42 else 1)
+            return dict(
+                id=rid,
+                owner={"id": rid - 41},
+                private=False,
+                archived=False,
+                disabled=False,
+                fork=False,
+                topics=[index.d.TOPIC],
+                full_name="new/route",
+            )
+
+        with patch(
+            "index.release", return_value=({"recipe": "route@1"}, None)
+        ) as release:
+            result = index.refresh(get, self.old)
+        release.assert_called_once()
+        self.assertEqual(result["42"], dict(self.old["42"], active=[]))
+        self.assertEqual(result["43"]["active"], ["new/route@v1.0.0"])
+
     def test_partial(self):
         old = {"42": {"owner": 1, "pins": {}, "active": ["alice/route@v1.0.0"]}}
 

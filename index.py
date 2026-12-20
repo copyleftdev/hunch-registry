@@ -64,7 +64,8 @@ def scan(get, state):
             tags = get(base + "/tags?per_page=100")
             active = []
             if len(tags) >= 100:
-                complete = False
+                s["active"] = []
+                errors.append([rid, "*", "100-tag limit; repository suspended"])
                 continue
             for row in tags:
                 tag = row["name"]

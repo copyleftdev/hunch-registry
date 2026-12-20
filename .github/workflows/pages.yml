@@ -7,12 +7,14 @@ on:
     branches: [main]
 permissions:
   contents: read
+  actions: read
+  deployments: read
 concurrency:
   group: registry-pages
   cancel-in-progress: false
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -30,15 +32,27 @@ jobs:
           python -m pip install --no-index --no-deps "$wheel"
           python -m unittest
           node --check web/app.js
+      - name: Identify previous successful deployment
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          key=$(python history.py key)
+          printf 'key=%s\n' "$key" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        id: history
         with:
           path: active-pins.json
-          key: active-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: active-v1-
+          key: ${{ steps.previous.outputs.key }}
+          fail-on-cache-miss: true
       - name: Discover tagged playbooks
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python catalog.py
+          EXACT_HISTORY: ${{ steps.history.outputs.cache-hit }}
+        run: |
+          test "$EXACT_HISTORY" = true && test -s active-pins.json || exit 1
+          python history.py validate
+          python catalog.py
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: active-pins.json
@@ -47,6 +61,7 @@ jobs:
         with:
           path: _site
   deploy:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

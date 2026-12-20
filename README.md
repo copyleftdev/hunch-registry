@@ -6,7 +6,13 @@ GitHub Actions requests a refresh hourly at minute 23 UTC, on main pushes and by
 
 The site shows active release metadata only. Reviewers can add policy previews to `reviewed.json` after checking licensing, privacy and the exact tagged release. The build matches the repository, owner, tag target, commit and hashes, then checks policy bytes before display. The reviewed policies here come from [Support Route](https://github.com/copyleftdev/hunch-support-route) under Apache-2.0. The eye and flower marks come from [Hunch](https://github.com/copyleftdev/hunch) under the same license. Changes are compared by rule position, not by running inference.
 
-Only active release pins enter the GitHub Actions cache. Cache eviction or removal can reset continuity for unreviewed packages. Keep your own receipts. The build never uploads the local index, evidence or records. Run `python catalog.py` in a fresh checkout with dependencies below and serve `_site` over HTTP to preview.
+Search for `v1.0.0`, `1.0.0` or `copyleftdev/hunch-support-route@v1.0.0` to select that exact release. Other versions remain available for comparison.
+
+Despite its legacy filename, `active-pins.json` retains accepted pins even after a tag moves, disappears or the author opts out. The cache contains repository and owner IDs, versions, recipe references and hashes, not listings or source contents. Treat Actions caches as readable, never as secret storage. Only active releases appear on Pages. Restore the original tag target to regain eligibility, or publish a new version.
+
+The hosted build uses the latest successful `github-pages` deployment on main, not the workflow run’s current conclusion. It follows the deployment status’s job link to verify the exact run and attempt, then requires that exact pin cache. Both build and deploy skip reruns, including deploy-only retries. **Start a fresh workflow dispatch on main** to retry.
+
+Missing, malformed or ambiguous history stops publication rather than resetting trust or falling back to older pins. This includes a successful deployment from a rerun, an unresolved deployment, or no success among the latest 100 deployments. Keep independent receipts and backups: GitHub may evict caches. If that happens, recover and verify the pin history before restarting publication. This cannot recover entries forgotten before the upgrade. Run `python catalog.py` in a fresh checkout with dependencies below and serve `_site` over HTTP to preview. Keep the pin file across builds and use a fresh output directory.
 
 ## Run your own index
 
@@ -24,7 +30,7 @@ uv pip install https://github.com/copyleftdev/hunch-cli/releases/download/v0.1.0
 .venv/bin/python index.py search support-route
 ```
 
-`refresh` searches for public `hunch-playbook` repositories, rechecks known IDs and validates exact `vX.Y.Z` tags. It rejects changed pins, filters archived repositories and forks, and suspends listings on owner changes. A failed or partial scan leaves the previous file intact. Only one writer should use a state file. The prototype defers scans at 100 tags per repository and caps search at ten pages. It does not run continuously.
+`refresh` searches for public `hunch-playbook` repositories, rechecks known IDs and validates exact `vX.Y.Z` tags. It rejects changed pins, filters archived repositories and forks, and suspends listings on owner changes. A failed or partial scan leaves the previous file intact. Only one writer should use a state file. Search is capped at ten pages. A full page of 100 tags suspends only that repository, retaining its pins and retrying next time. No subset of that page is listed.
 
 If GitHub returns HTTP 404 when looking up a repository by ID, `refresh` hides its listings, retains its owner and pins, and continues checking other repositories. The next refresh checks that ID again. Throttling, transient failures and 404s on other endpoints leave the previous index intact.
 
