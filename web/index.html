@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Hunch Registry · Find and compare AI decision playbooks</title>
+    <meta
+      name="description"
+      content="Search author-owned Hunch playbooks. Inspect decision rules, compare versions and install pinned releases directly from GitHub."
+    />
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><img src="mark.svg" width="48" height="48" alt="" />Hunch
+        <span>Registry</span></a
+      >
+      <nav>
+        <a href="https://copyleftdev.github.io/hunch/">Spec</a
+        ><a href="https://github.com/copyleftdev/hunch-cli#install-the-release"
+          >CLI</a
+        ><a
+          class="new"
+          href="https://github.com/copyleftdev/hunch-template/generate"
+          >Create playbook ↗</a
+        >
+      </nav>
+    </header>
+    <main>
+      <div class="head">
+        <h1>Playbooks</h1>
+        <small id="updated">Checking catalog…</small>
+      </div>
+      <div class="layout">
+        <aside>
+          <label for="query">Search the registry</label
+          ><input
+            id="query"
+            type="search"
+            placeholder="Name, author or recipe"
+            autocomplete="off"
+          />
+          <p id="count" role="status"></p>
+          <div id="list"></div>
+        </aside>
+        <article id="detail" hidden>
+          <div class="row">
+            <small id="author"></small><a id="source">Source ↗</a>
+          </div>
+          <h2 id="name"></h2>
+          <div class="row">
+            <label
+              >Release
+              <select id="version"></select></label
+            ><span id="revision"></span>
+          </div>
+          <section>
+            <div class="row">
+              <h3>Decision policy</h3>
+              <button
+                id="compare"
+                aria-expanded="false"
+                aria-controls="comparison"
+              >
+                Compare versions
+              </button>
+            </div>
+            <div id="rules"></div>
+            <div id="comparison" hidden>
+              <label
+                >Compare with
+                <select id="other"></select
+              ></label>
+              <div id="diff"></div>
+            </div>
+          </section>
+          <section>
+            <div class="row">
+              <h3>Install from GitHub</h3>
+              <a
+                href="https://github.com/copyleftdev/hunch-cli#install-the-release"
+                >Get the CLI ↗</a
+              >
+            </div>
+            <div class="terminal">
+              <code id="command"></code><button id="copy">Copy command</button>
+            </div>
+            <p id="feedback" role="status"></p>
+            <p>
+              Checksums pin the compiled bytes. Review the author and source
+              before use.
+            </p>
+          </section>
+        </article>
+        <p id="message" role="status">Loading releases…</p>
+      </div>
+      <noscript
+        >Enable JavaScript to browse the catalog or open the JSON feed
+        below.</noscript
+      >
+    </main>
+    <footer>
+      <a href="catalog.json">Public catalog JSON</a
+      ><a
+        href="https://github.com/copyleftdev/hunch-registry/actions/workflows/pages.yml"
+        >Refresh history ↗</a
+      ><a href="https://github.com/copyleftdev/hunch-registry">GitHub ↗</a>
+    </footer>
+  </body>
+</html>

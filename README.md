@@ -1,4 +1,14 @@
-# Hunch registry · experimental indexer
+# Hunch registry
+
+[Browse playbooks](https://copyleftdev.github.io/hunch-registry/) · [Active release metadata](https://copyleftdev.github.io/hunch-registry/catalog.json) · [Refresh history](https://github.com/copyleftdev/hunch-registry/actions/workflows/pages.yml)
+
+GitHub Actions requests a refresh hourly at minute 23 UTC, on main pushes and by manual dispatch. Runs can be delayed. Failed or incomplete scans leave the last deployment in place. Check the timestamp before relying on a listing. Search runs in your browser. Commands pin a commit and SHA-256; listing is not an endorsement.
+
+The site shows active release metadata only. Reviewers can add policy previews to `reviewed.json` after checking licensing, privacy and the exact tagged release. The build matches the repository, owner, tag target, commit and hashes, then checks policy bytes before display. The reviewed policies here come from [Support Route](https://github.com/copyleftdev/hunch-support-route) under Apache-2.0. The eye and flower marks come from [Hunch](https://github.com/copyleftdev/hunch) under the same license. Changes are compared by rule position, not by running inference.
+
+Only active release pins enter the GitHub Actions cache. Cache eviction or removal can reset continuity for unreviewed packages. Keep your own receipts. The build never uploads the local index, evidence or records. Run `python catalog.py` in a fresh checkout with dependencies below and serve `_site` over HTTP to preview.
+
+## Run your own index
 
 Find tagged playbooks on GitHub. The index stores release metadata and hashes, not author sources or private records. Authors keep their repositories. The CLI installs directly without this index.
 

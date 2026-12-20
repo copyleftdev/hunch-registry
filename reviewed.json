@@ -1,0 +1,34 @@
+[
+  {
+    "address": "copyleftdev/hunch-support-route@v1.0.0",
+    "artifact": "bcf4246b64c38c1d87a99bc5f7b38e7226ce60a7d348b0523a205ae399801712",
+    "commit": "fb058b5245d969fb16072c9fd5f3187528e832e5",
+    "owner_id": 11798,
+    "recipe": "support-route@1",
+    "repo_id": "1504623936",
+    "source": {
+      "hunch.toml": "dfdb6a55f2e5913f6098902b00b0769a646b593521cbe17b4a3a506b6dcca472",
+      "policy.json": "77e892b66f976e213797bcded0b7da6e7ddadf9de28b5ea60f58c319713b73cd",
+      "questions.json": "9ed41c3d817af70ff72dca32cf02b35e7f0e9c71f4c4beb87766eaf278b32068",
+      "recipe.json": "8cc25f12832efbc19ecf7f20ce45a34d84adefc4f37443c899531e510f81f7f5"
+    },
+    "target": "b8c00bf9b94e2fb12ae12148244c38df2df90e77",
+    "policy_text": "[\n  [\n    [\n      \"choice\",\n      \"eq\",\n      \"__review__\",\n      \"review\"\n    ],\n    [\n      \"confidence\",\n      \"lt\",\n      0.925,\n      \"review\"\n    ]\n  ],\n  \"pass\"\n]\n"
+  },
+  {
+    "address": "copyleftdev/hunch-support-route@v1.1.0",
+    "artifact": "52c722bbb1570f1cc159824494fc6c81905c9f36516ef7fe139060b024564243",
+    "commit": "ba7364416058f31bd97c977640af9bc61a761451",
+    "owner_id": 11798,
+    "recipe": "support-route@2",
+    "repo_id": "1504623936",
+    "source": {
+      "hunch.toml": "f4a6da68c7fd7bcbf04f5babff4b11a73359a51d7562e5b696532127a4f513a7",
+      "policy.json": "4f6ac9a5c100d46a5a6bf146b50664df4e5376fc179dca2fc1d57747151ff3ea",
+      "questions.json": "9ed41c3d817af70ff72dca32cf02b35e7f0e9c71f4c4beb87766eaf278b32068",
+      "recipe.json": "4987edaacf93c502cff4264584034fea8ea1b48b11995b05d2eca37c454d2d88"
+    },
+    "target": "02af2bde20a8f57e6f96ba888b7a0c17a70f58fb",
+    "policy_text": "[\n  [\n    [\n      \"choice\",\n      \"eq\",\n      \"__review__\",\n      \"review\"\n    ],\n    [\n      \"confidence\",\n      \"lt\",\n      0.90,\n      \"review\"\n    ]\n  ],\n  \"pass\"\n]\n"
+  }
+]

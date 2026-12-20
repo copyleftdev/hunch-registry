@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="#142f36">
+<title>Hunch</title>
+<g transform="translate(50 50)"><g transform="rotate(0)"><path fill="#ee5337" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#ffbd41" d="M0 0V-49Q29-26 0 0"/></g>
+<g transform="rotate(45)"><path fill="#087e75" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#78c9ab" d="M0 0V-49Q29-26 0 0"/></g>
+<g transform="rotate(90)"><path fill="#ee5337" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#ffbd41" d="M0 0V-49Q29-26 0 0"/></g>
+<g transform="rotate(135)"><path fill="#087e75" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#78c9ab" d="M0 0V-49Q29-26 0 0"/></g>
+<g transform="rotate(180)"><path fill="#ee5337" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#ffbd41" d="M0 0V-49Q29-26 0 0"/></g>
+<g transform="rotate(225)"><path fill="#087e75" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#78c9ab" d="M0 0V-49Q29-26 0 0"/></g>
+<g transform="rotate(270)"><path fill="#ee5337" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#ffbd41" d="M0 0V-49Q29-26 0 0"/></g>
+<g transform="rotate(315)"><path fill="#087e75" d="M0 0Q-29-26 0-49Q29-26 0 0"/><path fill="#78c9ab" d="M0 0V-49Q29-26 0 0"/></g>
+<path d="M-33 0Q0-34 33 0Q0 34-33 0" fill="#faf5e9" stroke="#142f36" stroke-width="2"/><circle r="16"/><circle fill="#ffbd41" r="10"/><circle r="5"/></g>
+</svg>
