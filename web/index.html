@@ -36,6 +36,7 @@
     <main>
       <div class="head">
         <h1>Playbooks</h1>
+        <a href="#security">Curated collection: Security ↓</a>
         <small id="updated">Checking catalog…</small>
       </div>
       <div class="layout">
@@ -129,6 +130,17 @@
         </article>
         <p id="message" role="status">Loading releases…</p>
       </div>
+      <section id="security" aria-labelledby="security-title">
+        <h2 id="security-title">Hunch Security</h2>
+        <p>Choose a playbook for existing findings. Each release includes a command to replay synthetic examples. These independent playbooks don’t scan systems or approve changes.</p>
+        <ul>
+          <li><a href="https://github.com/copyleftdev/hunch-owasp-triage/releases/tag/v1.0.0">Web applications</a> · OWASP Top 10:2025</li>
+          <li><a href="https://github.com/copyleftdev/hunch-api-triage/releases/tag/v1.0.0">API security</a> · OWASP API Top 10:2023</li>
+          <li><a href="https://github.com/copyleftdev/hunch-llm-triage/releases/tag/v1.0.0">LLM applications</a> · OWASP LLM Top 10:2025</li>
+          <li><a href="https://github.com/copyleftdev/hunch-supply-governance/releases/tag/v1.0.0">Supply chain governance</a> · Route component and supplier issues</li>
+          <li><a href="https://github.com/copyleftdev/hunch-finding-dedupe/releases/tag/v1.0.0">Duplicate findings</a> · Flag possible matches for human review</li>
+        </ul>
+      </section>
       <noscript
         >Enable JavaScript to browse the catalog or open the JSON feed
         below.</noscript

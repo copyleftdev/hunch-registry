@@ -1,3 +1,22 @@
+#security {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#security p {
+  max-width: 70ch;
+}
+#security ul {
+  list-style: none;
+  padding: 0;
+}
+#security li {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+#security a {
+  padding: 10px 0;
+}
 * {
   box-sizing: border-box;
 }

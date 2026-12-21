@@ -59,6 +59,11 @@ with sync_playwright() as p:
         page.goto(sys.argv[1])
         page.wait_for_selector("#copy", timeout=5000)
         stamp = "Updated 2026-01-01 00:00 UTC"
+        assert page.locator('a[href="#security"]').count() == 1
+        assert set(page.locator('#security a').evaluate_all('links => links.map(a => a.href)')) == {
+            f'https://github.com/copyleftdev/hunch-{slug}/releases/tag/v1.0.0'
+            for slug in ('owasp-triage', 'api-triage', 'llm-triage', 'supply-governance', 'finding-dedupe')
+        }
         assert page.inner_text("#updated") == stamp + " · 1m ago"
         page.clock.fast_forward(60_000)
         assert page.inner_text("#updated") == stamp + " · 2m ago"
